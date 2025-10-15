@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todoist Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .task-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Todoist Test Saytı</h1>
+        
+        <div class="test-section">
+            <h3>1. DOM Elementləri Test</h3>
+            <div id="domTest">Yoxlanılır...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. Tapşırıq Əlavə Et</h3>
+            <form id="testForm">
+                <input type="text" id="testTitle" placeholder="Tapşırıq adı" required>
+                <input type="date" id="testDate" required>
+                <textarea id="testDescription" placeholder="Təfərrüat"></textarea>
+                <button type="submit">Əlavə Et</button>
+            </form>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. Tapşırıqlar</h3>
+            <div id="tasksList">
+                <p>Hələ tapşırıq yoxdur</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. Console Log</h3>
+            <div id="consoleLog">Console məlumatları burada görünəcək...</div>
+        </div>
+    </div>
+
+    <script>
+        // Test məlumatları
+        let tasks = [];
+        
+        // DOM elementləri
+        const domTest = document.getElementById('domTest');
+        const testForm = document.getElementById('testForm');
+        const testTitle = document.getElementById('testTitle');
+        const testDate = document.getElementById('testDate');
+        const testDescription = document.getElementById('testDescription');
+        const tasksList = document.getElementById('tasksList');
+        const consoleLog = document.getElementById('consoleLog');
+        
+        // Console log funksiyası
+        function logToPage(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            consoleLog.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            console.log(message);
+        }
+        
+        // DOM test
+        function testDOM() {
+            const elements = {
+                'testForm': testForm,
+                'testTitle': testTitle,
+                'testDate': testDate,
+                'testDescription': testDescription,
+                'tasksList': tasksList
+            };
+            
+            let allFound = true;
+            let results = [];
+            
+            for (const [name, element] of Object.entries(elements)) {
+                if (element) {
+                    results.push(`✅ ${name}: Tapıldı`);
+                } else {
+                    results.push(`❌ ${name}: Tapılmadı`);
+                    allFound = false;
+                }
+            }
+            
+            domTest.innerHTML = results.join('<br>');
+            domTest.className = `test-section ${allFound ? 'success' : 'error'}`;
+            
+            logToPage(`DOM test: ${allFound ? 'Uğurlu' : 'Uğursuz'}`);
+        }
+        
+        // Tapşırıq əlavə et
+        function addTask(e) {
+            e.preventDefault();
+            
+            const title = testTitle.value.trim();
+            const date = testDate.value;
+            const description = testDescription.value.trim();
+            
+            if (!title || !date) {
+                alert('Zəhmət olmasa tapşırığın adını və tarixini daxil edin!');
+                return;
+            }
+            
+            const task = {
+                id: Date.now(),
+                title: title,
+                date: date,
+                description: description,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.push(task);
+            updateTasksList();
+            
+            // Formu təmizlə
+            testForm.reset();
+            
+            logToPage(`Tapşırıq əlavə edildi: ${title}`);
+        }
+        
+        // Tapşırıqlar siyahısını yenilə
+        function updateTasksList() {
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<p>Hələ tapşırıq yoxdur</p>';
+                return;
+            }
+            
+            tasksList.innerHTML = tasks.map(task => `
+                <div class="task-item">
+                    <h4>${task.title}</h4>
+                    <p><strong>Tarix:</strong> ${task.date}</p>
+                    ${task.description ? `<p><strong>Təfərrüat:</strong> ${task.description}</p>` : ''}
+                    <p><strong>Yaradılıb:</strong> ${new Date(task.createdAt).toLocaleString()}</p>
+                    <button onclick="toggleTask(${task.id})">${task.completed ? 'Geri Qaytar' : 'Tamamla'}</button>
+                    <button onclick="deleteTask(${task.id})" style="background: #dc3545;">Sil</button>
+                </div>
+            `).join('');
+        }
+        
+        // Tapşırığı tamamla/geri qaytar
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                updateTasksList();
+                logToPage(`Tapşırıq ${task.completed ? 'tamamlandı' : 'geri qaytarıldı'}: ${task.title}`);
+            }
+        }
+        
+        // Tapşırığı sil
+        function deleteTask(id) {
+            if (confirm('Bu tapşırığı silmək istədiyinizə əminsiniz?')) {
+                const taskIndex = tasks.findIndex(t => t.id === id);
+                if (taskIndex !== -1) {
+                    const task = tasks[taskIndex];
+                    tasks.splice(taskIndex, 1);
+                    updateTasksList();
+                    logToPage(`Tapşırıq silindi: ${task.title}`);
+                }
+            }
+        }
+        
+        // Event listeners
+        testForm.addEventListener('submit', addTask);
+        
+        // Səhifə yüklənəndə
+        document.addEventListener('DOMContentLoaded', function() {
+            logToPage('Səhifə yükləndi');
+            testDOM();
+            updateTasksList();
+        });
+    </script>
+</body>
+</html>

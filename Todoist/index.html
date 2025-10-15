@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todoist - Tapşırıq İdarəetməsi</title>
+    <link rel="stylesheet" href="style.css">
+      <!-- Favicons -->
+        <link href="img/todoist icon.png" rel="icon">
+        <link href="img/todoist icon.png" rel="apple-touch-icon">
+
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📝 Todoist</h1>
+                <button id="themeToggle" class="theme-toggle" title="Rejim dəyişdir">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <button id="inboxBtn" class="nav-btn active">
+                            <span class="nav-icon">📥</span>
+                            <span class="nav-text">Tapşırıqlar</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button id="addTaskBtn" class="nav-btn">
+                            <span class="nav-icon">➕</span>
+                            <span class="nav-text">Tapşırıq Əlavə Et</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button id="calendarBtn" class="nav-btn">
+                            <span class="nav-icon">📅</span>
+                            <span class="nav-text">Təqvim</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button id="completedBtn" class="nav-btn">
+                            <span class="nav-icon">✅</span>
+                            <span class="nav-text">Tamamlanan</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalTasks">0</span>
+                        <span class="stat-label">Ümumi</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="completedTasks">0</span>
+                        <span class="stat-label">Tamamlanan</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Add Task View -->
+            <div id="addTaskView" class="view active">
+                <div class="view-header">
+                    <h2>Yeni Tapşırıq Əlavə Et</h2>
+                </div>
+                <div class="add-task-section">
+                    <form id="taskForm" class="task-form">
+                        <input type="text" id="taskInput" placeholder="Tapşırığın adını yazın..." required>
+                        <input type="date" id="taskDate" required>
+                        <textarea id="taskDescription" placeholder="Təfərrüat (istəyə bağlı)"></textarea>
+                        <button type="submit">Əlavə Et</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Inbox View -->
+            <div id="inboxView" class="view">
+                <div class="view-header">
+                    <h2>Aktiv Tapşırıqlar</h2>
+                    <div class="filter-section">
+                        <select id="dateFilter">
+                            <option value="all">Bütün tapşırıqlar</option>
+                            <option value="today">Bu gün</option>
+                            <option value="week">Bu həftə</option>
+                            <option value="month">Bu ay</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tasks-section">
+                    <div id="tasksList" class="tasks-list">
+                        <!-- Tapşırıqlar buraya əlavə olunacaq -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed Tasks View -->
+            <div id="completedView" class="view">
+                <div class="view-header">
+                    <h2>Tamamlanan Tapşırıqlar</h2>
+                    <div class="filter-section">
+                        <select id="completedDateFilter">
+                            <option value="all">Bütün tamamlanan tapşırıqlar</option>
+                            <option value="today">Bu gün tamamlanan</option>
+                            <option value="week">Bu həftə tamamlanan</option>
+                            <option value="month">Bu ay tamamlanan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tasks-section">
+                    <div id="completedTasksList" class="tasks-list">
+                        <!-- Tamamlanan tapşırıqlar buraya əlavə olunacaq -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="calendarView" class="view">
+                <div class="view-header">
+                    <div class="calendar-header">
+                        <button id="prevMonth">‹</button>
+                        <h2 id="currentMonth"></h2>
+                        <button id="nextMonth">›</button>
+                    </div>
+                </div>
+                <div class="calendar-section">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Təqvim günləri buraya əlavə olunacaq -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tapşırığı Dəyişdir</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="editTaskForm" class="task-form">
+                <input type="hidden" id="editTaskId">
+                <input type="text" id="editTaskInput" placeholder="Tapşırığın adını yazın..." required>
+                <input type="date" id="editTaskDate" required>
+                <textarea id="editTaskDescription" placeholder="Təfərrüat (istəyə bağlı)"></textarea>
+                <div class="modal-buttons">
+                    <button type="button" id="cancelEdit" class="cancel-btn">Ləğv Et</button>
+                    <button type="submit" class="save-btn">Saxla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

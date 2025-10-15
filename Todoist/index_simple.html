@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todoist - Tapşırıq İdarəetməsi</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="img/todoist icon.png" rel="icon">
+    <link href="img/todoist icon.png" rel="apple-touch-icon">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📝 Todoist</h1>
+                <button id="themeToggle" class="theme-toggle" title="Rejim dəyişdir">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <button id="inboxBtn" class="nav-btn active">
+                            <span class="nav-icon">📥</span>
+                            <span class="nav-text">Tapşırıqlar</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button id="addTaskBtn" class="nav-btn">
+                            <span class="nav-icon">➕</span>
+                            <span class="nav-text">Tapşırıq Əlavə Et</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button id="calendarBtn" class="nav-btn">
+                            <span class="nav-icon">📅</span>
+                            <span class="nav-text">Təqvim</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button id="completedBtn" class="nav-btn">
+                            <span class="nav-icon">✅</span>
+                            <span class="nav-text">Tamamlanan</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="totalTasks">0</span>
+                        <span class="stat-label">Ümumi</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="completedTasks">0</span>
+                        <span class="stat-label">Tamamlanan</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Add Task View -->
+            <div id="addTaskView" class="view">
+                <div class="view-header">
+                    <h2>Yeni Tapşırıq Əlavə Et</h2>
+                </div>
+                <div class="add-task-section">
+                    <form id="taskForm" class="task-form">
+                        <input type="text" id="taskInput" placeholder="Tapşırığın adını yazın..." required>
+                        <input type="date" id="taskDate" required>
+                        <textarea id="taskDescription" placeholder="Təfərrüat (istəyə bağlı)"></textarea>
+                        <button type="submit">Əlavə Et</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Inbox View -->
+            <div id="inboxView" class="view active">
+                <div class="view-header">
+                    <h2>Aktiv Tapşırıqlar</h2>
+                    <div class="filter-section">
+                        <select id="dateFilter">
+                            <option value="all">Bütün tapşırıqlar</option>
+                            <option value="today">Bu gün</option>
+                            <option value="week">Bu həftə</option>
+                            <option value="month">Bu ay</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tasks-section">
+                    <div id="tasksList" class="tasks-list">
+                        <!-- Tapşırıqlar buraya əlavə olunacaq -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed Tasks View -->
+            <div id="completedView" class="view">
+                <div class="view-header">
+                    <h2>Tamamlanan Tapşırıqlar</h2>
+                    <div class="filter-section">
+                        <select id="completedDateFilter">
+                            <option value="all">Bütün tamamlanan tapşırıqlar</option>
+                            <option value="today">Bu gün tamamlanan</option>
+                            <option value="week">Bu həftə tamamlanan</option>
+                            <option value="month">Bu ay tamamlanan</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tasks-section">
+                    <div id="completedTasksList" class="tasks-list">
+                        <!-- Tamamlanan tapşırıqlar buraya əlavə olunacaq -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="calendarView" class="view">
+                <div class="view-header">
+                    <div class="calendar-header">
+                        <button id="prevMonth">‹</button>
+                        <h2 id="currentMonth"></h2>
+                        <button id="nextMonth">›</button>
+                    </div>
+                </div>
+                <div class="calendar-section">
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Təqvim günləri buraya əlavə olunacaq -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tapşırığı Dəyişdir</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="editTaskForm" class="task-form">
+                <input type="hidden" id="editTaskId">
+                <input type="text" id="editTaskInput" placeholder="Tapşırığın adını yazın..." required>
+                <input type="date" id="editTaskDate" required>
+                <textarea id="editTaskDescription" placeholder="Təfərrüat (istəyə bağlı)"></textarea>
+                <div class="modal-buttons">
+                    <button type="button" id="cancelEdit" class="cancel-btn">Ləğv Et</button>
+                    <button type="submit" class="save-btn">Saxla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // Sadə versiya - auth olmadan
+        let tasks = [];
+        let currentDate = new Date();
+        let currentView = 'inbox';
+        let currentTheme = 'light';
+
+        // Təqvim ay adları
+        const monthNames = [
+            'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun',
+            'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'
+        ];
+
+        // Həftənin günləri
+        const dayNames = ['B.E', 'Ç.A', 'Ç', 'C.A', 'C', 'Ş', 'B'];
+
+        // Səhifə yüklənəndə
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Səhifə yükləndi');
+            loadTasks();
+            loadTheme();
+            setupEventListeners();
+            setDefaultDate();
+            updateStats();
+            switchView('inbox');
+        });
+
+        // Event listener-ləri quraşdır
+        function setupEventListeners() {
+            // View dəyişdirici düymələr
+            document.getElementById('inboxBtn').addEventListener('click', () => switchView('inbox'));
+            document.getElementById('addTaskBtn').addEventListener('click', () => switchView('addTask'));
+            document.getElementById('calendarBtn').addEventListener('click', () => switchView('calendar'));
+            document.getElementById('completedBtn').addEventListener('click', () => switchView('completed'));
+            
+            // Tapşırıq əlavə etmə formu
+            document.getElementById('taskForm').addEventListener('submit', addTask);
+            
+            // Tarix filterləri
+            document.getElementById('dateFilter').addEventListener('change', updateInboxView);
+            document.getElementById('completedDateFilter').addEventListener('change', updateCompletedTasksView);
+            
+            // Təqvim naviqasiyası
+            document.getElementById('prevMonth').addEventListener('click', () => changeMonth(-1));
+            document.getElementById('nextMonth').addEventListener('click', () => changeMonth(1));
+            
+            // Edit modal event-ləri
+            document.getElementById('editTaskForm').addEventListener('submit', saveEditedTask);
+            document.getElementById('cancelEdit').addEventListener('click', closeEditModal);
+            document.querySelector('.close').addEventListener('click', closeEditModal);
+            
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        }
+
+        // View dəyişdir
+        function switchView(view) {
+            currentView = view;
+            
+            // Bütün düymələri deaktiv et
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Bütün view-ları gizlət
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            
+            // Aktiv düyməni və view-ı seç
+            switch (view) {
+                case 'inbox':
+                    document.getElementById('inboxBtn').classList.add('active');
+                    document.getElementById('inboxView').classList.add('active');
+                    updateInboxView();
+                    break;
+                case 'addTask':
+                    document.getElementById('addTaskBtn').classList.add('active');
+                    document.getElementById('addTaskView').classList.add('active');
+                    setDefaultDate();
+                    break;
+                case 'calendar':
+                    document.getElementById('calendarBtn').classList.add('active');
+                    document.getElementById('calendarView').classList.add('active');
+                    updateCalendarView();
+                    break;
+                case 'completed':
+                    document.getElementById('completedBtn').classList.add('active');
+                    document.getElementById('completedView').classList.add('active');
+                    updateCompletedTasksView();
+                    break;
+            }
+            
+            updateStats();
+        }
+
+        // Tapşırıq əlavə et
+        function addTask(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('taskInput').value.trim();
+            const date = document.getElementById('taskDate').value;
+            const description = document.getElementById('taskDescription').value.trim();
+            
+            if (!title || !date) {
+                alert('Zəhmət olmasa tapşırığın adını və tarixini daxil edin!');
+                return;
+            }
+            
+            const task = {
+                id: Date.now(),
+                title: title,
+                date: date,
+                description: description,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.push(task);
+            saveTasks();
+            
+            // Formu təmizlə
+            document.getElementById('taskForm').reset();
+            setDefaultDate();
+            
+            // View-ları yenilə
+            updateInboxView();
+            updateCalendarView();
+            updateStats();
+            
+            showNotification('Tapşırıq uğurla əlavə edildi!', 'success');
+        }
+
+        // Tapşırığı tamamla/geri qaytar
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    task.completedAt = new Date().toISOString();
+                } else {
+                    delete task.completedAt;
+                }
+                saveTasks();
+                updateInboxView();
+                updateCompletedTasksView();
+                updateCalendarView();
+                updateStats();
+                
+                const message = task.completed ? 'Tapşırıq tamamlandı!' : 'Tapşırıq geri qaytarıldı!';
+                showNotification(message, 'success');
+            }
+        }
+
+        // Tapşırığı sil
+        function deleteTask(id) {
+            if (confirm('Bu tapşırığı silmək istədiyinizə əminsiniz?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                updateInboxView();
+                updateCompletedTasksView();
+                updateCalendarView();
+                updateStats();
+                showNotification('Tapşırıq silindi!', 'info');
+            }
+        }
+
+        // Tapşırığı edit et
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                document.getElementById('editTaskId').value = task.id;
+                document.getElementById('editTaskInput').value = task.title;
+                document.getElementById('editTaskDate').value = task.date;
+                document.getElementById('editTaskDescription').value = task.description || '';
+                document.getElementById('editModal').style.display = 'block';
+            }
+        }
+
+        // Edit edilmiş tapşırığı saxla
+        function saveEditedTask(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editTaskId').value);
+            const title = document.getElementById('editTaskInput').value.trim();
+            const date = document.getElementById('editTaskDate').value;
+            const description = document.getElementById('editTaskDescription').value.trim();
+            
+            if (!title || !date) {
+                showNotification('Zəhmət olmasa tapşırığın adını və tarixini daxil edin!', 'error');
+                return;
+            }
+            
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.title = title;
+                task.date = date;
+                task.description = description;
+                task.updatedAt = new Date().toISOString();
+                
+                saveTasks();
+                updateInboxView();
+                updateCompletedTasksView();
+                updateCalendarView();
+                updateStats();
+                closeEditModal();
+                showNotification('Tapşırıq uğurla yeniləndi!', 'success');
+            }
+        }
+
+        // Edit modal-ını bağla
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editTaskForm').reset();
+        }
+
+        // Inbox view-ı yenilə
+        function updateInboxView() {
+            const filter = document.getElementById('dateFilter').value;
+            let filteredTasks = tasks.filter(task => !task.completed);
+            
+            // Tarixə görə filter
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            switch (filter) {
+                case 'today':
+                    filteredTasks = filteredTasks.filter(task => {
+                        const taskDate = new Date(task.date);
+                        taskDate.setHours(0, 0, 0, 0);
+                        return taskDate.getTime() === today.getTime();
+                    });
+                    break;
+                case 'week':
+                    const weekStart = new Date(today);
+                    weekStart.setDate(today.getDate() - today.getDay() + 1);
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekStart.getDate() + 6);
+                    
+                    filteredTasks = filteredTasks.filter(task => {
+                        const taskDate = new Date(task.date);
+                        return taskDate >= weekStart && taskDate <= weekEnd;
+                    });
+                    break;
+                case 'month':
+                    filteredTasks = filteredTasks.filter(task => {
+                        const taskDate = new Date(task.date);
+                        return taskDate.getMonth() === today.getMonth() && 
+                               taskDate.getFullYear() === today.getFullYear();
+                    });
+                    break;
+            }
+            
+            // Tarixə görə sırala
+            filteredTasks.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // HTML yarat
+            if (filteredTasks.length === 0) {
+                document.getElementById('tasksList').innerHTML = `
+                    <div class="empty-state">
+                        <h3>Tapşırıq yoxdur</h3>
+                        <p>Hələ heç bir tapşırıq əlavə edilməyib və ya seçilmiş filterə uyğun tapşırıq yoxdur.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            document.getElementById('tasksList').innerHTML = filteredTasks.map(task => createTaskHTML(task)).join('');
+        }
+
+        // Tamamlanan tapşırıqlar view-ını yenilə
+        function updateCompletedTasksView() {
+            const filter = document.getElementById('completedDateFilter').value;
+            let filteredTasks = tasks.filter(task => task.completed);
+            
+            // Tarixə görə filter
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            switch (filter) {
+                case 'today':
+                    filteredTasks = filteredTasks.filter(task => {
+                        const completedDate = new Date(task.completedAt);
+                        completedDate.setHours(0, 0, 0, 0);
+                        return completedDate.getTime() === today.getTime();
+                    });
+                    break;
+                case 'week':
+                    const weekStart = new Date(today);
+                    weekStart.setDate(today.getDate() - today.getDay() + 1);
+                    const weekEnd = new Date(weekStart);
+                    weekEnd.setDate(weekStart.getDate() + 6);
+                    
+                    filteredTasks = filteredTasks.filter(task => {
+                        const completedDate = new Date(task.completedAt);
+                        return completedDate >= weekStart && completedDate <= weekEnd;
+                    });
+                    break;
+                case 'month':
+                    filteredTasks = filteredTasks.filter(task => {
+                        const completedDate = new Date(task.completedAt);
+                        return completedDate.getMonth() === today.getMonth() && 
+                               completedDate.getFullYear() === today.getFullYear();
+                    });
+                    break;
+            }
+            
+            // Tarixə görə sırala
+            filteredTasks.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+            
+            // HTML yarat
+            if (filteredTasks.length === 0) {
+                document.getElementById('completedTasksList').innerHTML = `
+                    <div class="empty-state">
+                        <h3>Tamamlanan tapşırıq yoxdur</h3>
+                        <p>Hələ heç bir tapşırıq tamamlanmayıb və ya seçilmiş filterə uyğun tapşırıq yoxdur.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            document.getElementById('completedTasksList').innerHTML = filteredTasks.map(task => createCompletedTaskHTML(task)).join('');
+        }
+
+        // Tapşırıq HTML-i yarat
+        function createTaskHTML(task) {
+            const taskDate = new Date(task.date);
+            const formattedDate = taskDate.toISOString().split('T')[0];
+            
+            return `
+                <div class="task-item ${task.completed ? 'completed' : ''}">
+                    <div class="task-header">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-actions">
+                            <button class="edit-btn" onclick="editTask(${task.id})">Dəyişdir</button>
+                            <button class="complete-btn" onclick="toggleTask(${task.id})">
+                                ${task.completed ? 'Geri Qaytar' : 'Tamamla'}
+                            </button>
+                            <button class="delete-btn" onclick="deleteTask(${task.id})">Sil</button>
+                        </div>
+                    </div>
+                    <div class="task-meta">
+                        <div><strong>Tarix:</strong> ${formattedDate}</div>
+                        <div><strong>Yaradılıb:</strong> ${new Date(task.createdAt).toISOString().split('T')[0]}</div>
+                        ${task.updatedAt ? `<div><strong>Yenilənib:</strong> ${new Date(task.updatedAt).toISOString().split('T')[0]}</div>` : ''}
+                    </div>
+                    ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Tamamlanan tapşırıq HTML-i yarat
+        function createCompletedTaskHTML(task) {
+            const taskDate = new Date(task.date);
+            const completedDate = new Date(task.completedAt);
+            const formattedDate = taskDate.toISOString().split('T')[0];
+            const formattedCompletedDate = completedDate.toISOString().split('T')[0];
+            
+            return `
+                <div class="task-item completed">
+                    <div class="task-header">
+                        <div class="task-title">${task.title}</div>
+                        <div class="task-actions">
+                            <button class="complete-btn" onclick="toggleTask(${task.id})">Geri Qaytar</button>
+                            <button class="delete-btn" onclick="deleteTask(${task.id})">Sil</button>
+                        </div>
+                    </div>
+                    <div class="task-meta">
+                        <div><strong>Tarix:</strong> ${formattedDate}</div>
+                        <div><strong>Tamamlanıb:</strong> ${formattedCompletedDate}</div>
+                        <div><strong>Yaradılıb:</strong> ${new Date(task.createdAt).toISOString().split('T')[0]}</div>
+                    </div>
+                    ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Təqvim view-ı yenilə
+        function updateCalendarView() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+            
+            // Təqvim grid-ini təmizlə
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+            
+            // Həftənin günləri
+            dayNames.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'calendar-day-header';
+                dayHeader.textContent = day;
+                dayHeader.style.cssText = 'background: #f7fafc; font-weight: 600; text-align: center; padding: 10px; border: 1px solid #e2e8f0;';
+                calendarGrid.appendChild(dayHeader);
+            });
+            
+            // Ayın ilk günü
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay() + 1);
+            
+            // 42 gün göstər (6 həftə)
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                // Digər ay günləri
+                if (date.getMonth() !== month) {
+                    dayElement.classList.add('other-month');
+                }
+                
+                // Bu gün
+                const today = new Date();
+                if (date.toDateString() === today.toDateString()) {
+                    dayElement.classList.add('today');
+                }
+                
+                // Gün nömrəsi
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'calendar-day-number';
+                dayNumber.textContent = date.getDate();
+                dayElement.appendChild(dayNumber);
+                
+                // Bu günə aid tapşırıqlar
+                const dayTasks = tasks.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return taskDate.toDateString() === date.toDateString();
+                });
+                
+                if (dayTasks.length > 0) {
+                    const tasksContainer = document.createElement('div');
+                    tasksContainer.className = 'calendar-tasks';
+                    
+                    dayTasks.forEach(task => {
+                        const taskElement = document.createElement('div');
+                        taskElement.className = `calendar-task ${task.completed ? 'completed' : ''}`;
+                        taskElement.textContent = task.title;
+                        taskElement.title = task.description || task.title;
+                        tasksContainer.appendChild(taskElement);
+                    });
+                    
+                    dayElement.appendChild(tasksContainer);
+                }
+                
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // Ay dəyişdir
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            updateCalendarView();
+        }
+
+        // Varsayılan tarixi təyin et
+        function setDefaultDate() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            const year = tomorrow.getFullYear();
+            const month = String(tomorrow.getMonth() + 1).padStart(2, '0');
+            const day = String(tomorrow.getDate()).padStart(2, '0');
+            
+            document.getElementById('taskDate').value = `${year}-${month}-${day}`;
+        }
+
+        // Tapşırıqları localStorage-dan yüklə
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('todoist-tasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            }
+        }
+
+        // Tapşırıqları localStorage-a saxla
+        function saveTasks() {
+            localStorage.setItem('todoist-tasks', JSON.stringify(tasks));
+        }
+
+        // Theme yüklə
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('todoist-theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+            } else {
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    currentTheme = 'dark';
+                }
+            }
+            applyTheme();
+        }
+
+        // Theme tətbiq et
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            
+            const themeIcon = document.querySelector('.theme-icon');
+            if (themeIcon) {
+                themeIcon.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+            }
+            
+            document.title = currentTheme === 'dark' ? '🌙 Todoist - Tapşırıq İdarəetməsi' : '☀️ Todoist - Tapşırıq İdarəetməsi';
+        }
+
+        // Theme dəyişdir
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme();
+            saveTheme();
+            showNotification(
+                currentTheme === 'dark' ? 'Qaranlıq rejim aktiv edildi' : 'Açıq rejim aktiv edildi', 
+                'info'
+            );
+        }
+
+        // Theme saxla
+        function saveTheme() {
+            localStorage.setItem('todoist-theme', currentTheme);
+        }
+
+        // Stats yenilə
+        function updateStats() {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+            
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+        }
+
+        // Bildiriş göstər
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #a0aec0;">&times;</button>
+                </div>
+            `;
+            
+            document.getElementById('notificationContainer').appendChild(notification);
+            
+            // 5 saniyə sonra avtomatik sil
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
